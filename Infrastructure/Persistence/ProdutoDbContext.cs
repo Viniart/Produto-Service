@@ -1,8 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using ProdutoService.Core.Entity;
+using System.Diagnostics.CodeAnalysis;
 
 namespace ProdutoService.Infrastructure.Persistence;
 
+[ExcludeFromCodeCoverage]
 public class ProdutoDbContext : DbContext
 {
     public ProdutoDbContext(DbContextOptions<ProdutoDbContext> options) : base(options)
