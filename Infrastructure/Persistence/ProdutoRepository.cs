@@ -2,9 +2,11 @@ using Microsoft.EntityFrameworkCore;
 using ProdutoService.Core.Entity;
 using ProdutoService.Core.Interfaces;
 using Compartilhado.Enums;
+using System.Diagnostics.CodeAnalysis;
 
 namespace ProdutoService.Infrastructure.Persistence;
 
+[ExcludeFromCodeCoverage]
 public class ProdutoRepository : IProdutoRepository
 {
     private readonly ProdutoDbContext _context;

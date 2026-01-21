@@ -268,4 +268,289 @@ public class ProdutoTests
         produto.IsAtivo.Should().BeFalse();
         produto.DataAtualizacao.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromSeconds(5));
     }
+
+    [Fact]
+    public void Construtor_DeveAceitarNomeComExatamente100Caracteres()
+    {
+        // Arrange
+        var nomeExato = new string('a', 100);
+        var descricao = "Descrição válida";
+        var preco = 25.50m;
+        var categoria = ECategoriaProduto.Lanche;
+
+        // Act
+        var produto = new Produto(nomeExato, descricao, preco, categoria, null);
+
+        // Assert
+        produto.Nome.Should().Be(nomeExato);
+        produto.Nome.Length.Should().Be(100);
+    }
+
+    [Fact]
+    public void Construtor_DeveAceitarDescricaoComExatamente500Caracteres()
+    {
+        // Arrange
+        var nome = "X-Burger";
+        var descricaoExata = new string('a', 500);
+        var preco = 25.50m;
+        var categoria = ECategoriaProduto.Lanche;
+
+        // Act
+        var produto = new Produto(nome, descricaoExata, preco, categoria, null);
+
+        // Assert
+        produto.Descricao.Should().Be(descricaoExata);
+        produto.Descricao.Length.Should().Be(500);
+    }
+
+    [Fact]
+    public void Construtor_DeveLancarExcecao_QuandoNomeNulo()
+    {
+        // Arrange
+        var descricao = "Descrição válida";
+        var preco = 25.50m;
+        var categoria = ECategoriaProduto.Lanche;
+
+        // Act
+        Action act = () => new Produto(null!, descricao, preco, categoria, null);
+
+        // Assert
+        act.Should().Throw<ArgumentException>()
+            .WithMessage("Nome do produto é obrigatório.");
+    }
+
+    [Fact]
+    public void Construtor_DeveLancarExcecao_QuandoDescricaoNula()
+    {
+        // Arrange
+        var nome = "X-Burger";
+        var preco = 25.50m;
+        var categoria = ECategoriaProduto.Lanche;
+
+        // Act
+        Action act = () => new Produto(nome, null!, preco, categoria, null);
+
+        // Assert
+        act.Should().Throw<ArgumentException>()
+            .WithMessage("Descrição do produto é obrigatória.");
+    }
+
+    [Fact]
+    public void Atualizar_DeveLancarExcecao_QuandoNomeNulo()
+    {
+        // Arrange
+        var produto = new Produto("X-Burger", "Descrição", 20.00m, ECategoriaProduto.Lanche, null);
+
+        // Act
+        Action act = () => produto.Atualizar(null!, "Nova descrição", 25.00m, ECategoriaProduto.Lanche, null);
+
+        // Assert
+        act.Should().Throw<ArgumentException>()
+            .WithMessage("Nome do produto é obrigatório.");
+    }
+
+    [Fact]
+    public void Atualizar_DeveLancarExcecao_QuandoDescricaoNula()
+    {
+        // Arrange
+        var produto = new Produto("X-Burger", "Descrição", 20.00m, ECategoriaProduto.Lanche, null);
+
+        // Act
+        Action act = () => produto.Atualizar("X-Burger", null!, 25.00m, ECategoriaProduto.Lanche, null);
+
+        // Assert
+        act.Should().Throw<ArgumentException>()
+            .WithMessage("Descrição do produto é obrigatória.");
+    }
+
+    [Fact]
+    public void Atualizar_DeveLancarExcecao_QuandoNomeMaiorQue100Caracteres()
+    {
+        // Arrange
+        var produto = new Produto("X-Burger", "Descrição", 20.00m, ECategoriaProduto.Lanche, null);
+        var nomeGrande = new string('a', 101);
+
+        // Act
+        Action act = () => produto.Atualizar(nomeGrande, "Descrição", 25.00m, ECategoriaProduto.Lanche, null);
+
+        // Assert
+        act.Should().Throw<ArgumentException>()
+            .WithMessage("Nome do produto deve ter no máximo 100 caracteres.");
+    }
+
+    [Fact]
+    public void Atualizar_DeveLancarExcecao_QuandoDescricaoMaiorQue500Caracteres()
+    {
+        // Arrange
+        var produto = new Produto("X-Burger", "Descrição", 20.00m, ECategoriaProduto.Lanche, null);
+        var descricaoGrande = new string('a', 501);
+
+        // Act
+        Action act = () => produto.Atualizar("X-Burger", descricaoGrande, 25.00m, ECategoriaProduto.Lanche, null);
+
+        // Assert
+        act.Should().Throw<ArgumentException>()
+            .WithMessage("Descrição deve ter no máximo 500 caracteres.");
+    }
+
+    [Fact]
+    public void Atualizar_DeveAceitarNomeComExatamente100Caracteres()
+    {
+        // Arrange
+        var produto = new Produto("X-Burger", "Descrição", 20.00m, ECategoriaProduto.Lanche, null);
+        var nomeExato = new string('a', 100);
+
+        // Act
+        produto.Atualizar(nomeExato, "Descrição", 25.00m, ECategoriaProduto.Lanche, null);
+
+        // Assert
+        produto.Nome.Should().Be(nomeExato);
+        produto.Nome.Length.Should().Be(100);
+    }
+
+    [Fact]
+    public void Atualizar_DeveAceitarDescricaoComExatamente500Caracteres()
+    {
+        // Arrange
+        var produto = new Produto("X-Burger", "Descrição", 20.00m, ECategoriaProduto.Lanche, null);
+        var descricaoExata = new string('a', 500);
+
+        // Act
+        produto.Atualizar("X-Burger", descricaoExata, 25.00m, ECategoriaProduto.Lanche, null);
+
+        // Assert
+        produto.Descricao.Should().Be(descricaoExata);
+        produto.Descricao.Length.Should().Be(500);
+    }
+
+    [Fact]
+    public void Ativar_DeveManterProdutoAtivo_QuandoJaAtivo()
+    {
+        // Arrange
+        var produto = new Produto("X-Burger", "Descrição", 20.00m, ECategoriaProduto.Lanche, null);
+        var dataAntes = produto.DataAtualizacao;
+
+        // Act
+        produto.Ativar();
+
+        // Assert
+        produto.IsAtivo.Should().BeTrue();
+        produto.DataAtualizacao.Should().BeOnOrAfter(dataAntes);
+    }
+
+    [Fact]
+    public void Desativar_DeveManterProdutoInativo_QuandoJaInativo()
+    {
+        // Arrange
+        var produto = new Produto("X-Burger", "Descrição", 20.00m, ECategoriaProduto.Lanche, null);
+        produto.Desativar();
+        var dataAntes = produto.DataAtualizacao;
+
+        // Act
+        produto.Desativar();
+
+        // Assert
+        produto.IsAtivo.Should().BeFalse();
+        produto.DataAtualizacao.Should().BeOnOrAfter(dataAntes);
+    }
+
+    [Theory]
+    [InlineData(ECategoriaProduto.Lanche)]
+    [InlineData(ECategoriaProduto.Bebida)]
+    [InlineData(ECategoriaProduto.Sobremesa)]
+    [InlineData(ECategoriaProduto.PratoPrincipal)]
+    public void Construtor_DeveAceitarTodasCategoriasValidas(ECategoriaProduto categoria)
+    {
+        // Arrange
+        var nome = "Produto Teste";
+        var descricao = "Descrição do produto";
+        var preco = 10.00m;
+
+        // Act
+        var produto = new Produto(nome, descricao, preco, categoria, null);
+
+        // Assert
+        produto.Categoria.Should().Be(categoria);
+    }
+
+    [Theory]
+    [InlineData(ECategoriaProduto.Lanche)]
+    [InlineData(ECategoriaProduto.Bebida)]
+    [InlineData(ECategoriaProduto.Sobremesa)]
+    [InlineData(ECategoriaProduto.PratoPrincipal)]
+    public void Atualizar_DeveAceitarTodasCategoriasValidas(ECategoriaProduto novaCategoria)
+    {
+        // Arrange
+        var produto = new Produto("X-Burger", "Descrição", 20.00m, ECategoriaProduto.Lanche, null);
+
+        // Act
+        produto.Atualizar("X-Burger", "Descrição", 25.00m, novaCategoria, null);
+
+        // Assert
+        produto.Categoria.Should().Be(novaCategoria);
+    }
+
+    [Fact]
+    public void Atualizar_DeveAtualizarImagemUrl()
+    {
+        // Arrange
+        var produto = new Produto("X-Burger", "Descrição", 20.00m, ECategoriaProduto.Lanche, "https://old.com/img.jpg");
+
+        // Act
+        produto.Atualizar("X-Burger", "Descrição", 20.00m, ECategoriaProduto.Lanche, "https://new.com/img.jpg");
+
+        // Assert
+        produto.ImagemUrl.Should().Be("https://new.com/img.jpg");
+    }
+
+    [Fact]
+    public void Atualizar_DeveRemoverImagemUrl_QuandoNovaImagemNula()
+    {
+        // Arrange
+        var produto = new Produto("X-Burger", "Descrição", 20.00m, ECategoriaProduto.Lanche, "https://old.com/img.jpg");
+
+        // Act
+        produto.Atualizar("X-Burger", "Descrição", 20.00m, ECategoriaProduto.Lanche, null);
+
+        // Assert
+        produto.ImagemUrl.Should().BeNull();
+    }
+
+    [Fact]
+    public void Construtor_DeveCriarProdutoComPrecoDecimalPreciso()
+    {
+        // Arrange
+        var nome = "X-Burger";
+        var descricao = "Descrição";
+        var preco = 25.99m;
+        var categoria = ECategoriaProduto.Lanche;
+
+        // Act
+        var produto = new Produto(nome, descricao, preco, categoria, null);
+
+        // Assert
+        produto.Preco.Should().Be(25.99m);
+    }
+
+    [Fact]
+    public void Construtor_DeveDefinirDataCriacaoEAtualizacao()
+    {
+        // Act
+        var produto = new Produto("X-Burger", "Descrição", 20.00m, ECategoriaProduto.Lanche, null);
+
+        // Assert
+        produto.DataCriacao.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromSeconds(5));
+        produto.DataAtualizacao.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromSeconds(5));
+    }
+
+    [Fact]
+    public void Construtor_DeveGerarIdUnico()
+    {
+        // Act
+        var produto1 = new Produto("X-Burger", "Descrição", 20.00m, ECategoriaProduto.Lanche, null);
+        var produto2 = new Produto("X-Burger", "Descrição", 20.00m, ECategoriaProduto.Lanche, null);
+
+        // Assert
+        produto1.Id.Should().NotBe(produto2.Id);
+    }
 }
